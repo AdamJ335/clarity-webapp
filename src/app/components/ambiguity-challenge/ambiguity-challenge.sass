@@ -1,0 +1,139 @@
+.challenge-card
+  display: flex
+  flex-direction: column
+  height: 100%
+
+.cards-head
+  display: flex
+  align-items: baseline
+  justify-content: space-between
+  flex-wrap: wrap
+  gap: 0.5rem
+  margin-bottom: 0.85rem
+
+.cards-title
+  margin: 0
+  font-size: 1.05rem
+  font-weight: 700
+  color: var(--text-primary)
+
+.cards-sub
+  font-size: 0.72rem
+  color: var(--text-secondary)
+
+.intent-grid
+  display: grid
+  grid-template-columns: 1fr
+  gap: 0.7rem
+  flex: 1
+
+.intent-card
+  display: flex
+  flex-direction: column
+  text-align: left
+  padding: 0.9rem 1rem
+  border-radius: 10px
+  border: 1px solid var(--border-subtle)
+  background: var(--bg-canvas)
+  color: var(--text-primary)
+  cursor: pointer
+  transition: border-color 140ms ease, transform 120ms ease, background-color 140ms ease
+
+  &:hover
+    border-color: var(--accent-primary)
+    transform: translateY(-1px)
+
+  &.selected
+    border-color: var(--accent-success)
+    background: var(--bg-elevated)
+
+.intent-top
+  display: flex
+  align-items: center
+  justify-content: space-between
+  flex-wrap: wrap
+  gap: 0.5rem
+  margin-bottom: 0.4rem
+
+.intent-heading
+  display: inline-flex
+  align-items: baseline
+  flex-wrap: wrap
+  gap: 0.5rem
+
+.intent-name
+  margin: 0
+  font-size: 0.94rem
+  font-weight: 600
+  color: var(--text-primary)
+
+.intent-cat
+  font-size: 0.68rem
+  color: var(--text-secondary)
+
+.intent-badges
+  display: inline-flex
+  align-items: center
+  gap: 0.45rem
+
+.rec-pill
+  padding: 0.12rem 0.46rem
+  border-radius: 999px
+  border: 1px solid var(--accent-primary)
+  color: var(--accent-primary)
+  font-size: 0.64rem
+  font-weight: 600
+
+.foot-tokens
+  padding: 0.12rem 0.46rem
+  border-radius: 999px
+  border: 1px solid var(--border-subtle)
+  background: var(--bg-surface)
+  color: var(--accent-success)
+  font-size: 0.66rem
+  font-weight: 600
+
+.intent-desc
+  margin: 0
+  flex: 1
+  font-size: 0.81rem
+  line-height: 1.45
+  color: var(--text-secondary)
+
+.intent-foot
+  display: flex
+  align-items: center
+  justify-content: space-between
+  gap: 0.5rem
+  margin-top: 0.7rem
+  padding-top: 0.55rem
+  border-top: 1px solid var(--border-subtle)
+  font-size: 0.7rem
+
+.foot-savings
+  color: var(--text-secondary)
+
+.foot-state
+  color: var(--accent-primary)
+  font-weight: 600
+
+.intent-standby
+  flex: 1
+  display: flex
+  flex-direction: column
+  justify-content: center
+  padding: 1.5rem
+  border-radius: 10px
+  background: var(--bg-canvas)
+  border: 1px dashed var(--border-strong)
+
+.standby-title
+  margin: 0 0 0.35rem
+  font-size: 0.92rem
+  font-weight: 600
+  color: var(--text-primary)
+
+.standby-copy
+  margin: 0
+  font-size: 0.82rem
+  color: var(--text-secondary)

@@ -1,0 +1,94 @@
+<section class="bento-card interceptor-card" aria-labelledby="interceptor-title">
+  <div class="card-top-bar">
+    <span class="section-prefix">PROMPT // ANALYZER</span>
+    <span class="token-counter mono">
+      <span class="dot-warning"></span>
+      {{ rawTokenCount() }} raw {{ rawTokenCount() === 1 ? 'token' : 'tokens' }}
+    </span>
+  </div>
+
+  <h1 id="interceptor-title" class="hero-headline">
+    Eliminate <span class="hl-warning">vague prompts</span> &amp; save
+    <span class="hl-success">LLM tokens</span> before execution.
+  </h1>
+
+  <div class="tags-row" aria-label="Engine capabilities">
+    @for (tag of techTags(); track tag) {
+      <span class="tech-tag">{{ tag }}</span>
+    }
+  </div>
+
+  <form class="composer-form" (submit)="onSubmit($event)">
+    <div class="input-well">
+      <label for="timmy-prompt-input" class="sr-only">Prompt to analyze with Clarity</label>
+      <textarea
+        id="timmy-prompt-input"
+        class="prompt-textarea mono"
+        rows="2"
+        [value]="promptValue()"
+        (input)="onInput($event)"
+        (keydown)="onKeydown($event)"
+        placeholder="e.g., Make it more colourful"
+        spellcheck="false"
+      ></textarea>
+
+      <div class="composer-actions">
+        <span class="shortcut-hint mono">
+          <kbd>Ctrl</kbd> + <kbd>Enter</kbd>
+        </span>
+        <div class="btn-group">
+          <button type="button" class="btn-secondary" (click)="resetSandbox.emit()">
+            Reset Sandbox
+          </button>
+          <button type="submit" class="btn-primary" [disabled]="!canSubmit()">
+            <span>Analyze &amp; Clarify</span>
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <div class="presets-section" aria-label="Preset vague prompts">
+    <span class="presets-label mono">PRESETS:</span>
+    <div class="presets-row">
+      @for (preset of presets(); track preset.id) {
+        <button
+          type="button"
+          class="preset-chip"
+          [class.active]="isActivePreset(preset.prompt)"
+          (click)="selectPreset.emit(preset.prompt)"
+        >
+          <span class="chip-cat mono">{{ preset.category }}</span>
+          <span>&ldquo;{{ preset.label }}&rdquo;</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (analysis(); as current) {
+    <div class="warning-banner animate-enter">
+      <div class="warning-head">
+        <div class="warning-left">
+          <span class="amber-badge mono">AMBIGUOUS TRIGGER DETECTED</span>
+          <span class="trigger-chip mono">{{ current.triggerPhrase }}</span>
+        </div>
+        <span class="rule-badge mono">{{ current.detectionRuleId }}</span>
+      </div>
+
+      <div class="highlighted-prompt mono" aria-label="Prompt with ambiguous trigger highlighted">
+        @for (segment of current.segments; track $index) {
+          @if (segment.isTrigger) {
+            <mark class="trigger-mark">{{ segment.text }}</mark>
+          } @else {
+            <span>{{ segment.text }}</span>
+          }
+        }
+      </div>
+
+      <p class="reason-copy">{{ current.ambiguityReason }}</p>
+    </div>
+  }
+</section>

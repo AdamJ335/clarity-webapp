@@ -1,0 +1,112 @@
+<section class="bento-card output-bento" aria-labelledby="output-yml-title">
+  <div class="card-top-bar">
+    <span id="output-yml-title" class="section-prefix">OUTPUT // COMPRESSED_PROMPT.YML</span>
+    <span class="yml-badge mono">
+      @if (intent()) {
+        READY
+      } @else if (analysis()) {
+        PENDING_INTENT
+      } @else {
+        STANDBY
+      }
+    </span>
+  </div>
+
+  <dl class="yml-rows mono">
+    <div class="yml-row">
+      <dt>STATUS:</dt>
+      <dd [class.status-ok]="intent() !== null" [class.status-warn]="intent() === null">
+        @if (intent()) {
+          COMPRESSED
+        } @else if (analysis()) {
+          AWAITING_INTENT
+        } @else {
+          IDLE
+        }
+      </dd>
+    </div>
+    <div class="yml-row">
+      <dt>TRIGGER_WORD:</dt>
+      <dd class="val-warn">
+        @if (analysis(); as a) {
+          &ldquo;{{ a.triggerPhrase }}&rdquo;
+        } @else {
+          &mdash;
+        }
+      </dd>
+    </div>
+    <div class="yml-row">
+      <dt>INTENT_MODE:</dt>
+      <dd class="val-accent">
+        {{ intent()?.title ?? 'Unselected' }}
+      </dd>
+    </div>
+    <div class="yml-row">
+      <dt>COMPRESSION_RATIO:</dt>
+      <dd class="val-ok">
+        @if (intent(); as i) {
+          {{ i.verboseTokens }} &rarr; {{ i.optimizedTokens }} tokens (-{{ i.bloatReductionPct }}%)
+        } @else {
+          &mdash;
+        }
+      </dd>
+    </div>
+    <div class="yml-row">
+      <dt>API_CALLS_USED:</dt>
+      <dd class="val-ok">0</dd>
+    </div>
+  </dl>
+
+  @if (intent(); as activeIntent) {
+    <div class="diff-stack animate-enter">
+      <div class="diff-box diff-before">
+        <div class="diff-head">
+          <span class="diff-title">Verbose Human Equivalent</span>
+          <span class="diff-tokens mono">{{ activeIntent.verboseTokens }} tokens</span>
+        </div>
+        <p class="diff-code mono">&ldquo;{{ activeIntent.verboseHumanPrompt }}&rdquo;</p>
+      </div>
+
+      <div class="diff-box diff-after">
+        <div class="diff-head">
+          <span class="diff-title diff-title-ok">Clarity Compressed Output</span>
+          <span class="diff-tokens diff-tokens-ok mono">{{ activeIntent.optimizedTokens }} tokens</span>
+        </div>
+        <p class="diff-code diff-code-ok mono">&ldquo;{{ activeIntent.optimizedPrompt }}&rdquo;</p>
+
+        <div class="diff-actions">
+          <span class="rule-note mono">{{ activeIntent.appliedRule }}</span>
+          <button
+            type="button"
+            class="copy-btn"
+            [class.copied]="copied()"
+            (click)="copyOptimizedPrompt()"
+          >
+            @if (copied()) {
+              <span>Copied!</span>
+            } @else {
+              <span>Copy Prompt</span>
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="diff-placeholder">
+      <p class="placeholder-title">Waiting for ambiguity resolution</p>
+      <p class="placeholder-copy">
+        @if (analysis()) {
+          Choose one of the 3 intent cards on the left to compile the compressed prompt diff.
+        } @else {
+          Click &ldquo;Analyze &amp; Clarify&rdquo; or pick a preset prompt to inspect the compressed YAML output.
+        }
+      </p>
+    </div>
+  }
+
+  <span class="sr-only" aria-live="polite">
+    @if (copied()) {
+      Compressed prompt copied to clipboard.
+    }
+  </span>
+</section>

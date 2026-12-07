@@ -1,0 +1,63 @@
+<section class="bento-card challenge-card" aria-labelledby="challenge-title">
+  <div class="card-top-bar">
+    <span class="section-prefix">PROMPT // INTENT_MODES.YML</span>
+    @if (analysis(); as current) {
+      <span class="rule-badge mono">{{ current.detectionRuleId }}</span>
+    } @else {
+      <span class="rule-badge mono">STANDBY</span>
+    }
+  </div>
+
+  <div class="cards-head">
+    <h2 id="challenge-title" class="cards-title">Select Intent Mode</h2>
+    <span class="cards-sub mono">Deterministic branch resolution</span>
+  </div>
+
+  @if (analysis(); as current) {
+    <div class="intent-grid animate-enter" role="radiogroup" aria-label="Clarifying intent options">
+      @for (intent of current.intents; track intent.id) {
+        <button
+          type="button"
+          role="radio"
+          class="intent-card"
+          [class.selected]="isSelected(intent.id)"
+          [attr.aria-checked]="isSelected(intent.id)"
+          (click)="selectIntent.emit(intent.id)"
+        >
+          <div class="intent-top">
+            <div class="intent-heading">
+              <h3 class="intent-name">{{ intent.title }}</h3>
+              <span class="intent-cat mono">{{ intent.categoryTag }}</span>
+            </div>
+            <div class="intent-badges">
+              @if (intent.recommended) {
+                <span class="rec-pill mono">Recommended</span>
+              }
+              <span class="foot-tokens mono">{{ intent.optimizedTokens }} tok</span>
+            </div>
+          </div>
+
+          <p class="intent-desc">{{ intent.description }}</p>
+
+          <div class="intent-foot mono">
+            <span class="foot-savings">-{{ intent.bloatReductionPct }}% bloat &middot; ~{{ intent.estimatedRegenTokensSaved }} regen saved</span>
+            <span class="foot-state">
+              @if (isSelected(intent.id)) {
+                ACTIVE
+              } @else {
+                Select &rarr;
+              }
+            </span>
+          </div>
+        </button>
+      }
+    </div>
+  } @else {
+    <div class="intent-standby">
+      <p class="standby-title">Awaiting prompt analysis</p>
+      <p class="standby-copy">
+        Submit a prompt or select a preset in the Prompt Analyzer card to inspect deterministic intent branches.
+      </p>
+    </div>
+  }
+</section>

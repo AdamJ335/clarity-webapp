@@ -1,0 +1,48 @@
+<section class="telemetry-strip" aria-label="Bottom telemetry strip">
+  <article class="bento-card strip-card">
+    <span class="strip-label mono">RUNTIME ENGINE</span>
+    <div class="strip-value mono status-active">
+      <span class="live-dot"></span>
+      Engine ACTIVE
+    </div>
+    <span class="strip-sub mono">latency: &lt;1ms (Local)</span>
+  </article>
+
+  <article class="bento-card strip-card">
+    <span class="strip-label mono">REGENERATION TOKENS SAVED</span>
+    <div class="strip-value mono value-success">
+      {{ regenTokensSaved() | number }}
+    </div>
+    <span class="strip-sub">
+      @if (draftsAvoided() > 0) {
+        Avoided {{ draftsAvoided() }} failed {{ draftsAvoided() === 1 ? 'draft' : 'drafts' }}
+      } @else {
+        Awaiting prompt clarification
+      }
+    </span>
+  </article>
+
+  <article class="bento-card strip-card">
+    <span class="strip-label mono">PROMPT BLOAT REDUCTION</span>
+    <div class="strip-value mono value-primary">
+      @if (bloatReductionPct() > 0) {
+        -{{ bloatReductionPct() }}%
+      } @else {
+        0%
+      }
+    </div>
+    <span class="strip-sub">
+      @if (bloatReductionPct() > 0) {
+        High Density
+      } @else {
+        Baseline prose
+      }
+    </span>
+  </article>
+
+  <article class="bento-card strip-card">
+    <span class="strip-label mono">LLM COST OVERHEAD</span>
+    <div class="strip-value mono value-secondary">$0.00</div>
+    <span class="strip-sub">100% Deterministic ({{ session().promptsOptimized }} clarified)</span>
+  </article>
+</section>

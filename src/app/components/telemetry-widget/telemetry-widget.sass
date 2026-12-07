@@ -1,0 +1,54 @@
+.telemetry-strip
+  display: grid
+  grid-template-columns: repeat(4, minmax(0, 1fr))
+  gap: 1rem
+
+.strip-card
+  display: flex
+  flex-direction: column
+  gap: 0.35rem
+  padding: 1.05rem 1.15rem
+
+.strip-label
+  font-size: 0.68rem
+  font-weight: 600
+  letter-spacing: 0.08em
+  color: var(--text-secondary)
+
+.strip-value
+  display: inline-flex
+  align-items: center
+  gap: 0.5rem
+  font-size: 1.45rem
+  font-weight: 700
+  line-height: 1.2
+  color: var(--text-primary)
+
+.status-active,
+.value-success
+  color: var(--accent-success)
+
+.value-primary
+  color: var(--accent-primary)
+
+.value-secondary
+  color: var(--accent-secondary)
+
+.live-dot
+  width: 9px
+  height: 9px
+  border-radius: 50%
+  background: var(--accent-success)
+  box-shadow: 0 0 0 4px rgba(80, 250, 123, 0.16)
+
+.strip-sub
+  font-size: 0.75rem
+  color: var(--text-secondary)
+
+@media (max-width: 1024px)
+  .telemetry-strip
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+
+@media (max-width: 560px)
+  .telemetry-strip
+    grid-template-columns: 1fr

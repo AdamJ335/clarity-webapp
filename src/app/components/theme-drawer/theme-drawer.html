@@ -1,0 +1,79 @@
+@if (themeService.drawerOpen()) {
+  <div class="drawer-backdrop" (click)="themeService.closeDrawer()" aria-hidden="true"></div>
+
+  <aside
+    class="theme-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="theme-drawer-title"
+  >
+    <div class="drawer-header">
+      <div>
+        <span class="section-prefix">// THEME PALETTE ENGINE</span>
+        <h2 id="theme-drawer-title" class="drawer-title">Developer Themes</h2>
+      </div>
+      <button
+        type="button"
+        class="close-btn mono"
+        (click)="themeService.closeDrawer()"
+        aria-label="Close Developer Themes drawer"
+      >
+        &times;
+      </button>
+    </div>
+
+    <div class="drawer-controls">
+      <div class="search-wrap">
+        <label for="theme-search-input" class="sr-only">Search developer themes</label>
+        <input
+          id="theme-search-input"
+          type="search"
+          class="search-input mono"
+          [value]="themeService.searchQuery()"
+          (input)="onSearchInput($event)"
+          placeholder="Search themes (dracula, nord, catppuccin...)"
+        />
+      </div>
+    </div>
+
+    <div class="theme-list">
+      @for (theme of themeService.filteredThemes(); track theme.id) {
+        <button
+          type="button"
+          class="theme-card"
+          [class.active]="themeService.selectedThemeId() === theme.id"
+          (click)="themeService.setTheme(theme.id)"
+        >
+          <div class="theme-card-top">
+            <span class="theme-name">{{ theme.name }}</span>
+            @if (themeService.selectedThemeId() === theme.id) {
+              <span class="active-indicator mono">ACTIVE</span>
+            }
+          </div>
+
+          <div class="theme-card-bottom">
+            <span class="theme-subtitle">{{ theme.subtitle }}</span>
+            <span class="swatch-pill" aria-hidden="true">
+              @for (color of theme.variants[themeService.polarity()].swatches; track $index) {
+                <span class="swatch-dot" [style.background-color]="color"></span>
+              }
+            </span>
+          </div>
+        </button>
+      } @empty {
+        <p class="empty-state mono">No matching themes found.</p>
+      }
+    </div>
+
+    <footer class="drawer-footer mono">
+      <span class="footer-item">
+        <span class="footer-dot"></span>
+        Saved to localStorage
+      </span>
+      <span class="footer-item">
+        View Transition:
+        <strong>{{ themeService.viewTransitionSupported() ? 'Active' : 'Fallback' }}</strong>
+      </span>
+    </footer>
+  </aside>
+}

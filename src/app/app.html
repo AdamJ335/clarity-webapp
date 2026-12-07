@@ -1,0 +1,198 @@
+<div class="app-shell">
+  @if (themeService.sweepActive()) {
+    <div class="theme-sweep-overlay" aria-hidden="true"></div>
+  }
+
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="brand">
+        <app-clarity-brand-icon />
+        <span class="brand-title mono">CLARITY</span>
+      </div>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        @for (item of navItems; track item.id) {
+          <button
+            type="button"
+            class="nav-link"
+            [class.active]="engine.activeNav() === item.id"
+            (click)="engine.setNav(item.id)"
+          >
+            {{ item.label }}
+          </button>
+        }
+      </nav>
+
+      <div class="nav-controls">
+        <span class="status-pill mono">
+          <span class="status-dot"></span>
+          ZERO-AI ENGINE READY
+        </span>
+
+        <button
+          type="button"
+          class="theme-btn"
+          (click)="themeService.toggleDrawer()"
+          [attr.aria-expanded]="themeService.drawerOpen()"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3C7.03 3 3 6.58 3 11C3 13.84 4.86 15.65 7.12 15.65C8.1 15.65 8.75 16.33 8.75 17.25C8.75 19.32 10.43 21 12.5 21C17.47 21 21 16.97 21 12C21 7.03 16.97 3 12 3Z" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="7.5" cy="10.5" r="1.2" fill="currentColor"/>
+            <circle cx="11.5" cy="7.5" r="1.2" fill="currentColor"/>
+            <circle cx="15.5" cy="10.5" r="1.2" fill="currentColor"/>
+          </svg>
+          <span class="mono">{{ themeService.activeTheme().name }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="polarity-switch"
+          (click)="themeService.togglePolarity()"
+          [class.is-light]="themeService.polarity() === 'light'"
+          [attr.aria-label]="'Toggle dark or light polarity for ' + themeService.activeTheme().name"
+          [attr.aria-pressed]="themeService.polarity() === 'light'"
+        >
+          <span class="polarity-option" [class.active]="themeService.polarity() === 'dark'">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="polarity-option" [class.active]="themeService.polarity() === 'light'">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/>
+              <path d="M12 2V4M12 20V22M4.93 4.93L6.34 6.34M17.66 17.66L19.07 19.07M2 12H4M20 12H22M4.93 19.07L6.34 17.66M17.66 6.34L19.07 4.93" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-canvas">
+    @if (engine.activeNav() === 'sandbox') {
+      <app-telemetry-widget
+        [activeIntent]="engine.selectedIntent()"
+        [session]="engine.telemetry()"
+      />
+
+      <div class="middle-prompt-row">
+        <app-prompt-input
+          [promptValue]="engine.promptInput()"
+          [presets]="engine.presets"
+          [techTags]="engine.techTags"
+          [rawTokenCount]="rawTokenCount()"
+          [analysis]="engine.currentAnalysis()"
+          (promptChange)="onPromptChange($event)"
+          (submitPrompt)="onAnalyze()"
+          (resetSandbox)="onResetSandbox()"
+          (selectPreset)="onSelectPreset($event)"
+        />
+
+        <app-ambiguity-challenge
+          [analysis]="engine.currentAnalysis()"
+          [selectedIntentId]="engine.selectedIntentId()"
+          (selectIntent)="onSelectIntent($event)"
+        />
+      </div>
+
+      <div class="bottom-output-row">
+        <app-output-comparison
+          [analysis]="engine.currentAnalysis()"
+          [intent]="engine.selectedIntent()"
+        />
+      </div>
+    } @else if (engine.activeNav() === 'rules') {
+      <section class="secondary-view animate-enter" aria-labelledby="rules-heading">
+        <div class="view-head">
+          <span class="section-prefix">// CLARITY ENGINE · RULE DICTIONARY</span>
+          <h1 id="rules-heading" class="view-title">Deterministic Ambiguity Ruleset</h1>
+          <p class="view-copy">
+            Every interception runs locally via pattern rules and token constraints with zero external LLM calls.
+          </p>
+        </div>
+
+        <div class="rules-grid">
+          @for (rule of engine.ruleCatalog; track rule.ruleId) {
+            <article class="bento-card rule-card">
+              <div class="rule-card-top">
+                <span class="rule-id mono">{{ rule.ruleId }}</span>
+                <span class="rule-domain mono">{{ rule.domain }}</span>
+              </div>
+              <p class="rule-summary">{{ rule.summary }}</p>
+              <div class="trigger-list">
+                @for (kw of rule.triggers; track kw) {
+                  <span class="tech-tag">{{ kw }}</span>
+                }
+              </div>
+              <div class="rule-footer">
+                <span class="sample-text mono">&ldquo;{{ rule.samplePrompt }}&rdquo;</span>
+                <button
+                  type="button"
+                  class="test-rule-btn"
+                  (click)="onSelectPreset(rule.samplePrompt)"
+                >
+                  Test in Sandbox
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+    } @else {
+      <section class="secondary-view animate-enter" aria-labelledby="telemetry-heading">
+        <div class="view-head">
+          <span class="section-prefix">// CLARITY ENGINE · SESSION TELEMETRY</span>
+          <h1 id="telemetry-heading" class="view-title">Token &amp; Cycle Savings Ledger</h1>
+          <p class="view-copy">
+            Cumulative deterministic savings recorded across prompts clarified in this browser session.
+          </p>
+        </div>
+
+        <app-telemetry-widget
+          [activeIntent]="engine.selectedIntent()"
+          [session]="engine.telemetry()"
+        />
+
+        <div class="bento-card ledger-card">
+          <div class="ledger-head">
+            <span class="section-prefix">LOG // OPTIMIZATION_LEDGER</span>
+            <span class="tech-tag">Total Saved: {{ engine.telemetry().totalRegenTokensSaved | number }} tok</span>
+          </div>
+
+          @if (engine.ledger().length > 0) {
+            <div class="ledger-table-wrap">
+              <table class="ledger-table mono">
+                <thead>
+                  <tr>
+                    <th>RULE</th>
+                    <th>PROMPT</th>
+                    <th>TRIGGER</th>
+                    <th>INTENT</th>
+                    <th>DIFF</th>
+                    <th>REGEN SAVED</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of engine.ledger(); track row.analysisId) {
+                    <tr>
+                      <td class="cell-accent">{{ row.ruleId }}</td>
+                      <td>&ldquo;{{ row.prompt }}&rdquo;</td>
+                      <td class="cell-warn">{{ row.triggerPhrase }}</td>
+                      <td>{{ row.intentTitle }}</td>
+                      <td class="cell-ok">{{ row.verboseTokens }} &rarr; {{ row.optimizedTokens }} (-{{ row.bloatReductionPct }}%)</td>
+                      <td class="cell-ok">+{{ row.regenSaved | number }} tok</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p class="ledger-empty">No prompts optimized yet. Run a prompt in the Prompt Sandbox to record telemetry.</p>
+          }
+        </div>
+      </section>
+    }
+  </main>
+
+  <app-theme-drawer />
+</div>
